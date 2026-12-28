@@ -3,11 +3,9 @@
         
 # Publish a TAG on Github. (Manual workflow)
 name: Bedy90 - Riot Module - Deploy (Alpha)
+description: Manual npm package deploy for specific branch
 
 on:   
-  # release:
-  #   types: [published]
-
   # Manual action
   workflow_dispatch:
 
@@ -25,34 +23,20 @@ jobs:
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
-    - name: Checkout
+    - name: Checkout repository
       uses: actions/checkout@v4
-        
-    # Setup .npmrc file to publish to npm
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
+
+    - id: setup
+      uses: ./.github/actions/setup-node-npm
       with:
         node-version: ${{ matrix.node-version }}
-        registry-url: https://npm.pkg.github.com/
-         # Defaults to the user or organization that owns the workflow file
-        scope: '@bedy90'
-  
-    # - name: Configure npm for GitHub Packages
-    #   run: |
-    #       echo "//npm.pkg.github.com/:_authToken=${{ secrets.NPM_TOKEN }}" >> ~/.npmrc
+        npm-token: ${{ secrets.GITHUB_TOKEN }}
+        scope-name: '@bedy90'
 
-    - name: Install Typescript
-      run: npm install typescript@5.8.3 -g
-      
-    - name: Install dependencies
-      run: npm ci
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        
-    - name: Build
+    - name: Build Tsup using config file
       run: npm run build:tsup_pack
 
-    - name: Generator prod package
+    - name: Generate package.json for PROD
       run: npm run build:package
 
     - uses: JS-DevTools/npm-publish@v3
