@@ -10,6 +10,7 @@
 # --------------------------------------
 
 name: Riot module - NPM deploy
+description: Publish Riot module after package publish
 
 on:   
   release:
