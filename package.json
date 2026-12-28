@@ -1,6 +1,6 @@
 {
   "name": "@mbelangerb/riotmodule",
-  "version": "2025.1.2",
+  "version": "2024.1.2",
   "description": "Bedy Riot module - Module for call Riot service and obtains information",
   "type": "module",
   "module": "build/index.js",
@@ -65,7 +65,7 @@
   },
   "homepage": "https://github.com/MBelangerB/RiotModule#readme",
   "dependencies": {
-    "@bedy90/riotentity": "^2025.1.3",
+    "@bedy90/riotentity": "^2026.1.2",
     "axios": "^1.11.0",
     "node-cache": "^5.1.2",
     "path": "^0.12.7"
