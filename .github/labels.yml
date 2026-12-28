@@ -1,0 +1,36 @@
+# Labels spécifiques à ce projet (@mbelangerb/riotmodule).
+# Les labels communs (area:devops, area:documentation, area:testing, area:security,
+# area:frontend, type:*, priority:high, status:*...) sont définis dans le catalogue
+# central bedy90/shared-workflows et fusionnés automatiquement (le local prime en
+# cas de même `name`).
+#
+# Contournement connu (upstream, non corrigé à la source) : area:tests, dependencies
+# et linter sont utilisés par le labeler.yml central mais absents du labels.yml
+# central (area:tests est probablement un alias manqué de area:testing). On les
+# déclare ici pour que la fusion/synchro des labels ne casse pas sur ce dépôt.
+# Ne pas les recréer comme "nouveaux" labels projet lors d'un futur /repo:check-label.
+- name: "area:tests"
+  color: "1D76DB"
+  description: "Tests unitaires ou d'intégration (alias local de area:testing)"
+- name: "dependencies"
+  color: "0366D6"
+  description: "Mise à jour de dépendances (package.json / package-lock.json)"
+- name: "linter"
+  color: "CFD3D7"
+  description: "Configuration ESLint ou Prettier"
+
+- name: "area:riot-api"
+  color: "1D76DB"
+  description: "Services d'appel à l'API Riot Games (service/Riot)"
+- name: "area:dragon"
+  color: "1D76DB"
+  description: "Service Data Dragon / CommunityDragon (assets statiques)"
+- name: "area:cache"
+  color: "1D76DB"
+  description: "Service de cache (node-cache, CacheService)"
+- name: "area:model"
+  color: "1D76DB"
+  description: "Modèles de domaine (DragonModel, Rotate)"
+- name: "area:build-tooling"
+  color: "1D76DB"
+  description: "Scripts de build/publication (scripts/, tsup, package prod)"

@@ -1,0 +1,26 @@
+# Règles spécifiques à ce projet (@mbelangerb/riotmodule), format actions/labeler@v6.
+# Les règles communes (area:angular, area:tests, area:devops, area:documentation,
+# dependencies, linter...) sont définies dans le labeler.yml central
+# bedy90/shared-workflows — ne pas les redéfinir ici.
+"area:riot-api":
+  - changed-files:
+      - any-glob-to-any-file: "src/service/Riot/**/*"
+
+"area:dragon":
+  - changed-files:
+      - any-glob-to-any-file: "src/service/Dragon/**/*"
+
+"area:cache":
+  - changed-files:
+      - any-glob-to-any-file: "src/service/Cache/**/*"
+
+"area:model":
+  - changed-files:
+      - any-glob-to-any-file: "src/model/**/*"
+
+"area:build-tooling":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "scripts/**/*"
+          - ".github/scripts/**/*"
+          - "tsup.config.ts"
