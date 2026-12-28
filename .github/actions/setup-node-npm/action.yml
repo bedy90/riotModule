@@ -17,17 +17,18 @@ runs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
+    # Setup .npmrc file to publish to npm
     - name: Setup Node.js ${{ inputs.node-version }}
       uses: actions/setup-node@v4
       with:
         node-version: ${{ inputs.node-version }}
         registry-url: https://npm.pkg.github.com/
-        scope: ${{ inputs.node-scope-name }}
+        scope: ${{ inputs.scope-name }}
 
     - name: Configure npm for GitHub Packages
       shell: bash
       run: |
-        echo "${{ inputs.node-scope-name }}:registry=https://npm.pkg.github.com/" > ~/.npmrc
+        echo "${{ inputs.scope-name }}:registry=https://npm.pkg.github.com/" > ~/.npmrc
         echo "//npm.pkg.github.com/:_authToken=${{ inputs.npm-token }}" >> ~/.npmrc
 
     - name: Cache node modules

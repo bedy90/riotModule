@@ -9,6 +9,7 @@ permissions:
   pull-requests: write
   checks: write
   issues: write
+  packages: read
 
 jobs:
   # -----------------------------------------
@@ -37,7 +38,7 @@ jobs:
       uses: ./.github/actions/setup-node-npm
       with:
         node-version: ${{ matrix.node-version }}
-        npm-token: ${{ secrets.NPM_TOKEN }}
+        npm-token: ${{ secrets.GITHUB_TOKEN }}
         scope-name: '@bedy90'
     - name: Run lint
       run: npm run eslint
@@ -60,7 +61,7 @@ jobs:
       uses: ./.github/actions/setup-node-npm
       with:
         node-version: ${{ matrix.node-version }}
-        npm-token: ${{ secrets.NPM_TOKEN }}
+        npm-token: ${{ secrets.GITHUB_TOKEN }}
         scope-name: '@bedy90'
     - name: Run build tsup
       run: npm run build:tsup_pack
