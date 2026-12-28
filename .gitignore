@@ -1,4 +1,4 @@
-# Logs
+﻿# Logs
 logs
 *.log
 npm-debug.log*
@@ -113,3 +113,14 @@ old/
 
 audit-result.json
 outdated.json
+
+# >>> shared-claude-links (géré par .shared-rules/scripts/Sync-ClaudeLinks.ps1) >>>
+# Liens vers les artefacts du submodule (.shared-rules) — non versionnés ici.
+.claude/commands/devops/
+.claude/commands/git/
+.claude/commands/release/
+.claude/commands/repo/
+# Config locale des commandes — voir .shared-rules/docs/wit/CONFIG.md.
+# (Le journal d'écriture, lui, est versionné : .shared-rules/docs/LOGGING.md.)
+.claude/wit.config.json
+# <<< shared-claude-links <<<

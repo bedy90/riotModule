@@ -1,1 +1,3 @@
-@MBelangerB:registry=https://npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+@bedy90:registry=https://npm.pkg.github.com
+@mbelangerb:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_PWA_TOKEN}
