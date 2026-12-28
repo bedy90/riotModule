@@ -17,7 +17,13 @@ const compat = new FlatCompat({
 });
 
 //
-export default defineConfig([globalIgnores(['build/**/*', 'scripts/**/*', '.github/**/*']), {
+export default defineConfig([globalIgnores([
+        'build/**/*', 
+        'scripts/**/*', 
+        ".shared-rules/**/*",
+        ".central-workflow/**/*",
+        '.github/**/*',
+        "*.config.mjs",]), {
     extends: compat.extends('eslint:recommended', 'plugin:@typescript-eslint/recommended'),
 
     plugins: {
