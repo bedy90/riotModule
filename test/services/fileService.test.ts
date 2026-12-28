@@ -100,7 +100,7 @@ describe('===> Test File Service', () => {
       done();
     } catch (ex) {
       console.error(ex);
-      throw new Error('Error on 1.4');
+      throw new Error('Error on 1.4', { cause: ex });
     }
   });
 

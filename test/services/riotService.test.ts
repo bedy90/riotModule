@@ -60,7 +60,7 @@ describe('===> Test RiotService', () => {
             getByPuuidStub.restore();
 
         } catch (error: any) {
-            throw new Error(error);
+            throw new Error(error, { cause: error });
 
         }
 
@@ -95,7 +95,7 @@ describe('===> Test RiotService', () => {
             getByPuuidStub.restore();
 
         } catch (error: any) {
-            throw new Error(error);
+            throw new Error(error, { cause: error });
         }
 
     }, 3000);
