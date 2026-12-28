@@ -21,6 +21,7 @@ jobs:
     secrets: inherit
     with:
       enable_labeler: true
+      npm_registry_scope: '@bedy90'
 
   # -----------------------------------------
   # Linter validation (bloquant)
