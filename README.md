@@ -53,6 +53,18 @@ Require PAT *(Personal access token)* for install the package
 npm login --scope=@mbelangerb --auth-type=legacy --registry=https://npm.pkg.github.com
 ```
 
+Validate authentification
+```bash
+npm whoami --registry=https://npm.pkg.github.com
+```
+
+Validate configuration
+```bash
+npm config get @bedy90:registry          # confirme vers quel registre @bedy90 route
+npm config list                          # vue d'ensemble (sans les secrets)
+npm config list -l                       # vue complète, y compris les valeurs par défaut
+```
+
 Installation is done using the **npm install** command:
 ```bash
 npm install @mbelangerb/riotmodule
