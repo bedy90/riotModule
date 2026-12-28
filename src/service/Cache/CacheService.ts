@@ -161,7 +161,7 @@ export class CacheService {
      * @returns
      */
     setCache<T>(keyName: string, value: T, ttlSeconds = -1): boolean {
-        let success = false;
+        let success: boolean;
         if (ttlSeconds == null || ttlSeconds >= 0) {
             success = this.myCache.set(keyName, value, ttlSeconds);
         } else {

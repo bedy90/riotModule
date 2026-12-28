@@ -51,7 +51,7 @@ export class LeagueService_V4 extends ResponseService {
             }
         }
 
-        let routeUrl: string = '';
+        let routeUrl: string;
         switch (riotGameType) {
             case RiotGameType.LeagueOfLegend:
                 routeUrl = replaceRouteParams(this.routeService.getByPuuid, { puuid: encryptedPuuid, region: realRegion });

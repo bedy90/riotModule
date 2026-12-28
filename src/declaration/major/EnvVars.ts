@@ -107,7 +107,7 @@ const EnvVars: IEnvVars = {
      * @returns
      */
       validateToken(gameMode : RiotGameType) : boolean {
-        let apiKey = '';
+        let apiKey: string;
         if (this.nodeEnv.toLocaleLowerCase() == 'development') {
             // In DEV check if API Dev key exists
             apiKey = this.riot.apiToken;

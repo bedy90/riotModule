@@ -231,8 +231,7 @@ export abstract class DragonService {
         // console.log('Enter in DragonService.downloadDragonVersionFile');
 
         // Create tree if doesn't exist
-        let intData: ReturnData<DragonVersion> = new ReturnData<DragonVersion>();
-        intData = DragonService.prepareTree();
+        const intData: ReturnData<DragonVersion> = DragonService.prepareTree();
         intData.data = dataDragon;
 
         // Download file content
@@ -338,8 +337,7 @@ export abstract class DragonService {
             dragonCulture = DragonCulture.fr_fr;
         }
 
-        let championInfo: DragonChampion = new DragonChampion();
-        championInfo = await DragonService.readDetailedDragonChampionFileByName(championName, dragonCulture);
+        const championInfo: DragonChampion = await DragonService.readDetailedDragonChampionFileByName(championName, dragonCulture);
 
         return championInfo;
     }
@@ -566,9 +564,8 @@ export abstract class DragonService {
         // console.log('Enter in DragonService.downloadAndReadDetailedChampionFile');
 
         // We check the version
-        let versionData: ReturnData<DragonVersion> = new ReturnData<DragonVersion>();
-        versionData = DragonService.prepareTree();
-        versionData = await DragonService.getDragonVersion();
+        DragonService.prepareTree();
+        const versionData: ReturnData<DragonVersion> = await DragonService.getDragonVersion();
 
         // Generate detailed URL
         let detailChampionUrl: string = DragonService.getFileUrl(DragonFileType.ChampionDetail, DragonCulture.fr_fr, versionData.data!);
@@ -594,9 +591,8 @@ export abstract class DragonService {
         // console.log('Enter in DragonService.downloadAndReadDragonFile');
 
         // We check the version
-        let versionData: ReturnData<DragonVersion> = new ReturnData<DragonVersion>();
-        versionData = DragonService.prepareTree();
-        versionData = await DragonService.getDragonVersion();
+        DragonService.prepareTree();
+        const versionData: ReturnData<DragonVersion> = await DragonService.getDragonVersion();
 
         // Use Func StringIsNulLorEmpty (BedyAPI exemple)
         if (url == undefined || url.length == 0) {
@@ -661,8 +657,7 @@ export abstract class DragonService {
     private static async downloadExternalDragonFile<T>(url: string): Promise<DragonFile<T>> {
         // console.log('Enter in DragonService.downloadExternalDragonFile');
 
-        let retData: DragonFile<T> = new DragonFile<T>();
-        retData = await RequestService.downloadExternalFile<DragonFile<T>>(url, 'json', null);
+        const retData: DragonFile<T> = await RequestService.downloadExternalFile<DragonFile<T>>(url, 'json', null);
 
         return retData;
     }
