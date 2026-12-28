@@ -13,10 +13,9 @@
     "strict": true,
     "noImplicitAny": true,
     "skipLibCheck": true,
-    "baseUrl": "./src",
     "paths": {
-      "@/riotmodule": ["riotmodule"],
-      "@/riotmodule/*": ["riotmodule/*"],
+      "@/riotmodule": ["./src/riotmodule"],
+      "@/riotmodule/*": ["./src/riotmodule/*"],
     },
   },
   "include": [
