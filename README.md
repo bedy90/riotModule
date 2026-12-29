@@ -43,7 +43,7 @@ To get this key you need to make a request to Riot.
 This is a **Node.js** module available through the npm registry.
 
 Before installing, download and install **Node.js**. 
-Node.js 18.0 or higher is required.
+Node.js 22.0 or higher is required.
 
 If this is a brand new project, make sure to create a package.json first with the `npm init` command.
 
