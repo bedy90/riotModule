@@ -16,4 +16,9 @@ export default defineConfig({
     target: 'node22', // 'node18',
     cjsInterop: true,
     noExternal: [],
+    // fs-extra (and its graceful-fs dependency) does internal `require('fs')`
+    // calls that break when bundled into the ESM output (tsup/esbuild cannot
+    // emit a dynamic require() of a Node builtin there). Keep it external and
+    // resolved from node_modules at runtime instead.
+    external: ['fs-extra'],
 });
