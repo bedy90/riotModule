@@ -1,9 +1,17 @@
 # Plan de correction / implantation — RiotModule
 
-> Statut : **validé, en attente de lancement**. Toutes les décisions de
-> conception sont tranchées (voir chaque phase). Reste à décider au
-> moment de démarrer : découpage en branches/PR (voir "Ordre de passage
-> suggéré").
+> Statut : **Phase 1 complétée** (voir détail par ligne ci-dessous, et note
+> ⚠️ sur 1.1/5.3). **Phases 2 à 7 : validées, en attente de lancement** —
+> toutes les décisions de conception restent tranchées telles quelles.
+> Reste à décider au moment de démarrer la suite : découpage en
+> branches/PR (voir "Ordre de passage suggéré").
+>
+> **Mise à jour 2026-12-30** : la Phase 1 a été implantée, mais la décision
+> de conception de **1.1/5.3** a été **remplacée après coup** par un choix
+> produit explicite, pris en session avec l'utilisateur, allant dans le
+> sens inverse de ce que ce plan prescrivait à l'origine — voir la note
+> dans chaque section concernée. Ne pas ré-appliquer 1.1/5.3 tels
+> qu'écrits : le code actuel fait désormais l'inverse, volontairement.
 
 ## Contexte
 
@@ -21,12 +29,12 @@ pattern de config. Deux bugs bloquants ont été confirmés par test direct
 
 ## Phase 1 — Bugs bloquants (non disruptif)
 
-| # | Constat | Correctif | Fichiers |
-|---|---|---|---|
-| 1.1 | `EnvVars.ts` fait `import 'dotenv'; dotenv.config()` à l'import. `dotenv` est seulement en `devDependencies` → **tout consommateur externe plante** au premier import avec `Cannot find module 'dotenv'`. | Retirer l'import/l'appel de `EnvVars.ts`. La lib lit `process.env` directement, point. Le chargement d'un `.env` devient la responsabilité de l'app consommatrice (ou du harnais dev/test de ce dépôt — voir 5.3). | `src/declaration/major/EnvVars.ts`, `README.md` |
-| 1.2 | `build/package.json` (généré par `scripts/generate-prod-package.cjs`) a `exports["."].require` et `exports["./riotmodule"].require` qui pointent vers `index.js`/`riotmodule.js` (ESM), alors que `type: module` est actif → `require()` lève `ERR_REQUIRE_ESM`. Le vrai fichier CJS (`index.cjs`) généré par tsup n'est jamais référencé. | Corriger `generate-prod-package.cjs` pour que les conditions `require` pointent vers les fichiers `.cjs`. Ajouter une vérification en CI/post-build (`node -e "require('./build')"` + `node --input-type=module -e "import('./build/index.js')"`) pour éviter une régression silencieuse. | `scripts/generate-prod-package.cjs`, workflow de build |
-| 1.3 | `AccountService_V1.getByPuuid`, `AccountService_V1.getByGameNameTagLine`, `SummonerService_V4.getByPuuid` : le `.catch()` fait `return this.createResponse(err, [message], 500)` mais ce `return` ne sort que du callback `.catch`, pas de la méthode. La fonction continue et retourne `{code:200, data:undefined}` — **faux succès silencieux**, et `undefined` est mis en cache. | Réécrire pour que l'erreur retourne réellement depuis la méthode (sortir du bloc `.then/.catch` ou passer en `try/catch` + `await` direct). | `src/service/Riot/AccountService.ts`, `src/service/Riot/SummonerService.ts` |
-| 1.4 | `ChampionMasteryService_V4.buildChampionMasteries` construit une `new Promise((resolve) => {...})` avec un `.reduce()` **sans `reject` ni `.catch`**. Si `DragonService.getChampionInfoById` rejette au milieu de la boucle, la Promise ne résout ni ne rejette jamais → blocage silencieux. | Réécrire en boucle `for...of` + `await` séquentielle (même pattern que `ChampionService_V3.buildRotation`, qui est correct). | `src/service/Riot/ChampionMasteryService.ts` |
+| # | Statut | Constat | Correctif | Fichiers |
+|---|---|---|---|---|
+| 1.1 | ⚠️ **Remplacé** (voir note) | `EnvVars.ts` fait `import 'dotenv'; dotenv.config()` à l'import. `dotenv` est seulement en `devDependencies` → **tout consommateur externe plante** au premier import avec `Cannot find module 'dotenv'`. | ~~Retirer l'import/l'appel de `EnvVars.ts`~~ **Décision finale (2026-12-30), inverse de celle ci-dessus** : garder l'auto-chargement du `.env` dans `EnvVars.ts`, mais corriger la vraie cause — `dotenv` est passé de `devDependencies` à `dependencies` (vraie dépendance runtime, livrée à tout consommateur). Un `.env.example` est fourni à la racine du package ; la lib charge le `.env` du consommateur automatiquement (sans jamais écraser une variable d'env déjà définie — voir `docs/how-to-configure.md`). | `src/declaration/major/EnvVars.ts`, `package.json`, `.env.example`, `README.md`, `docs/how-to-configure.md` |
+| 1.2 | ✅ Fait | `build/package.json` (généré par `scripts/generate-prod-package.cjs`) a `exports["."].require` et `exports["./riotmodule"].require` qui pointent vers `index.js`/`riotmodule.js` (ESM), alors que `type: module` est actif → `require()` lève `ERR_REQUIRE_ESM`. Le vrai fichier CJS (`index.cjs`) généré par tsup n'est jamais référencé. | Corrigé dans `package.json` (les conditions `require` pointent vers les `.cjs`) — `generate-prod-package.cjs` les reprend tel quel, pas besoin d'y toucher. `npm run build:smoke-test` (`node -e "require('./build')"` + `node --input-type=module -e "import('./build/index.js')"`) ajouté pour éviter une régression silencieuse ; passe en CJS et ESM. | `package.json`, `tsup.config.ts` |
+| 1.3 | ✅ Fait | `AccountService_V1.getByPuuid`, `AccountService_V1.getByGameNameTagLine`, `SummonerService_V4.getByPuuid` : le `.catch()` fait `return this.createResponse(err, [message], 500)` mais ce `return` ne sort que du callback `.catch`, pas de la méthode. La fonction continue et retourne `{code:200, data:undefined}` — **faux succès silencieux**, et `undefined` est mis en cache. | Réécrit en `try/catch` + `await` direct ; l'erreur retourne désormais réellement depuis la méthode. Le code HTTP renvoyé en cas d'erreur reste codé en dur à `500` (pas encore `error.response?.status`) — c'est volontairement laissé tel quel ici, voir Phase 2 pour l'unification du code HTTP réel. | `src/service/Riot/AccountService.ts`, `src/service/Riot/SummonerService.ts` |
+| 1.4 | ✅ Fait (implémentation différente) | `ChampionMasteryService_V4.buildChampionMasteries` construit une `new Promise((resolve) => {...})` avec un `.reduce()` **sans `reject` ni `.catch`**. Si `DragonService.getChampionInfoById` rejette au milieu de la boucle, la Promise ne résout ni ne rejette jamais → blocage silencieux. | Correctif réellement livré, **différent** de celui suggéré : la `Promise` est conservée telle quelle, mais `reject` est ajouté au constructeur et `.catch(reject)` à la chaîne `.reduce(...).then(...)`, donc toute rejection en cours de boucle rejette bien la Promise. Le refactor `for...of` + `await` séquentiel suggéré ci-dessous n'a **pas** été fait — reste une simplification possible si on repasse sur ce fichier. | `src/service/Riot/ChampionMasteryService.ts` |
 
 ---
 
@@ -36,8 +44,8 @@ pattern de config. Deux bugs bloquants ont été confirmés par test direct
 
 | Méthode | Comportement actuel en erreur |
 |---|---|
-| `AccountService_V1.getByPuuid` / `getByGameNameTagLine` | Faux succès `200` (voir 1.3) |
-| `SummonerService_V4.getByPuuid` | Faux succès `200` (voir 1.3) |
+| `AccountService_V1.getByPuuid` / `getByGameNameTagLine` | ~~Faux succès `200`~~ **Corrigé (1.3)** : retourne maintenant un vrai `ReturnData` en erreur, mais code HTTP encore codé en dur à `500` (pas `error.response?.status`) |
+| `SummonerService_V4.getByPuuid` | ~~Faux succès `200`~~ **Corrigé (1.3)**, même réserve que ci-dessus (code `500` codé en dur) |
 | `LeagueService_V4.getLeagueEntriesByEncryptedPuuid` | `throw err` brut — rejette au lieu de retourner `ReturnData` |
 | `ChampionService_V3.getChampionRotations` | `throw err` brut — **et la classe n'implémente pas `ResponseService`/`ReturnData` du tout** |
 | `ChampionMasteryService_V4.getByEncryptedSummonerId` | `throw err` brut — même absence de contrat `ReturnData` |
@@ -141,33 +149,36 @@ remplacer le pattern get/fetch/set dupliqué dans chaque méthode.
 
 ## Phase 5 — Homogénéité, validation, config d'environnement
 
-- **5.1 Parenthèses** : `new AccountService_V1` → `new AccountService_V1()`
+- **5.1 Parenthèses** (⏳ en attente) : `new AccountService_V1` → `new AccountService_V1()`
   (`RiotService.ts`), `new DragonFile<DragonChampion[]>` →
   `new DragonFile<DragonChampion[]>()` (plusieurs occurrences dans
   `DragonService.ts`). Mécanique, sans risque.
-- **5.2 Validation au démarrage** : appeler `EnvVars.validateToken()` pour
-  les deux `RiotGameType` juste après le chargement, `console.error` (pas
-  de `throw`) listant la/les clé(s) manquante(s).
-- **5.3 Retrait de `dotenv.config()` de `EnvVars.ts`** (voir Phase 1.1).
-  Ce que ça implique concrètement :
-  - Prod : aucun changement, les vraies variables d'environnement sont
-    injectées par la plateforme d'hébergement.
-  - Dev/test de **ce dépôt** : `jest.config.js` n'a actuellement **aucun
-    `setupFiles`** — c'est le `dotenv.config()` caché dans `EnvVars.ts`
-    qui charge `.env` par effet de bord pendant `npm run jest:test`.
-    `test/jest.setup.js` (qui fait `process.env.NODE_ENV = 'test'`)
-    existe déjà mais **n'est référencé nulle part dans `jest.config.js`**
-    — orphelin, jamais exécuté aujourd'hui.
-  - Correctif : ajouter `setupFiles: ['<rootDir>/test/jest.setup.js']`
-    dans `jest.config.js`, et dans ce fichier (jamais publié) :
-    `import 'dotenv/config'; process.env.NODE_ENV = 'test';`. Un
-    bootstrap équivalent est ajouté pour `start:dev` (nodemon).
-  - `README.md` documente : "cette lib lit `process.env` directement ;
-    si vous utilisez un `.env`, appelez `dotenv.config()` vous-même avant
-    de l'utiliser."
-- **5.4 (mineur, trouvé en chemin)** : `"path": "^0.12.7"` dans
-  `dependencies` ne sert à rien — Node résout toujours son module natif
-  `path` avant `node_modules`. À supprimer.
+- **5.2 Validation au démarrage** (⏳ en attente) : appeler
+  `EnvVars.validateToken()` pour les deux `RiotGameType` juste après le
+  chargement, `console.error` (pas de `throw`) listant la/les clé(s)
+  manquante(s).
+- **5.3 `setupFiles` Jest** (✅ fait, **prémisse de la ligne ci-dessous
+  remplacée** — voir note 1.1) : `jest.config.js` n'avait **aucun
+  `setupFiles`** — c'était un `dotenv.config()` caché dans `EnvVars.ts`
+  qui chargeait `.env` par effet de bord pendant `npm run jest:test`, et
+  `test/jest.setup.js` (qui fait `process.env.NODE_ENV = 'test'`)
+  existait déjà mais n'était référencé nulle part — orphelin.
+  `setupFiles: ['<rootDir>/test/jest.setup.js']` a été ajouté dans
+  `jest.config.js`, et `test/jest.setup.js` fait désormais
+  `import 'dotenv/config'; process.env.NODE_ENV = 'test';`.
+  **Ce qui a changé par rapport au plan d'origine** : `EnvVars.ts` charge
+  de nouveau `.env` lui-même (voir 1.1), donc ce `setupFiles` n'est plus
+  la seule source du chargement `.env` en test — il reste utile car il
+  s'exécute *avant* tout import de fichier de test, garantissant l'ordre
+  pour `NODE_ENV='test'`. Pas de bootstrap ajouté pour `start:dev`
+  (`npx nodemon`, sans `-r dotenv/config` : redondant, `EnvVars.ts` s'en
+  charge).
+  `README.md`/`docs/how-to-configure.md` documentent le comportement
+  réel (auto-chargement, priorité des vraies variables d'env — voir
+  note 1.1), pas celui d'origine décrit ici.
+- **5.4 (mineur, trouvé en chemin)** (⏳ en attente) :
+  `"path": "^0.12.7"` dans `dependencies` ne sert à rien — Node résout
+  toujours son module natif `path` avant `node_modules`. À supprimer.
 
 ---
 
@@ -222,7 +233,8 @@ pour compatibilité, `getInstance()` documenté comme recommandé.
 
 ## Ordre de passage suggéré
 
-1. Phase 1 (bugs bloquants, non disruptif) — peut démarrer immédiatement.
+1. ~~Phase 1 (bugs bloquants, non disruptif) — peut démarrer immédiatement.~~
+   **Complétée** (2026-12-30), avec la divergence 1.1/5.3 documentée plus haut.
 2. Phase 3 + Phase 4 (factorisation `RequestService` + cache) — prépare
    le terrain pour la Phase 2.
 3. Phase 2 (contrat d'erreur unifié, **breaking**, confirmé) — procéder
