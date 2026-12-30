@@ -1,10 +1,16 @@
-import { RiotGameType } from '../enum';
-import { getBoolean } from '../functions';
+// Auto-loads a .env file from the consumer's cwd (see .env.example). `dotenv`
+// is a real runtime dependency (not devDependency-only) specifically so this
+// works for every consumer, not just this repo's own dev/test harness. Safe to
+// call unconditionally: dotenv never overrides a variable already present in
+// process.env (default `override: false`), and silently no-ops when no .env
+// file exists (e.g. production, where the hosting platform injects real vars).
+import 'dotenv/config';
 
-import * as dotenv from 'dotenv';
-dotenv.config();
+import { RiotGameType } from '../enum.js';
+import { getBoolean } from '../functions.js';
+import { IEnvVars } from '../interface/IEnvVars.js';
 
-export default {
+const EnvVars: IEnvVars = {
     nodeEnv: (process.env.NODE_ENV ?? 'development'),
     riot: {
         leagueToken: (process.env.Riot_LolToken ?? ''),
@@ -65,6 +71,7 @@ export default {
         league: {
             v4: {
                 getLeagueEntriesForSummoner: 'https://{region}.api.riotgames.com/lol/league/v4/entries/by-summoner/{encryptedSummonerId}',
+                getLeagueEntriesForPuuid: 'https://{region}.api.riotgames.com/lol/league/v4/entries/by-puuid/{puuid}',
             },
         },
         championMastery: {
@@ -94,6 +101,7 @@ export default {
         tft_league: {
             v1: {
                 getTFTLeagueEntriesForSummoner: 'https://{region}.api.riotgames.com/tft/league/v1/entries/by-summoner/{encryptedSummonerId}',
+                getLeagueEntriesForPuuid: 'https://{region}.api.riotgames.com/tft/league/v1/by-puuid/{puuid}#',
             },
         },
     },
@@ -103,12 +111,13 @@ export default {
      * @param gameMode
      * @returns
      */
-      validateToken(gameMode : RiotGameType) {
-        let apiKey = '';
+      validateToken(gameMode : RiotGameType) : boolean {
+        let apiKey: string;
         if (this.nodeEnv.toLocaleLowerCase() == 'development') {
             // In DEV check if API Dev key exists
             apiKey = this.riot.apiToken;
             return (apiKey.toString().trim().length > 0);
+
         } else {
             apiKey = this.getToken(gameMode);
             return (apiKey.toString().trim().length > 0);
@@ -120,7 +129,7 @@ export default {
      * @param gameMode
      * @returns
      */
-    getToken(gameMode : RiotGameType) {
+    getToken(gameMode : RiotGameType) : string {
         let token = '';
         switch (gameMode) {
             case RiotGameType.TeamFightTactic:
@@ -140,5 +149,10 @@ export default {
         }
         return token;
     },
+};
 
-} as const;
+// export default {
+//     EnvVars,
+// } as const;
+
+export default EnvVars;

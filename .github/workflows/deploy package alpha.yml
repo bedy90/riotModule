@@ -1,0 +1,51 @@
+# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
+        
+# Publish a TAG on Github. (Manual workflow)
+name: Bedy90 - Riot Module - Deploy (Alpha)
+description: Manual npm package deploy for specific branch
+
+on:   
+  # Manual action
+  workflow_dispatch:
+
+permissions:
+   contents: read
+   packages: write  
+    
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [22.x]
+        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - id: setup
+      uses: ./.github/actions/setup-node-npm
+      with:
+        node-version: ${{ matrix.node-version }}
+        npm-token: ${{ secrets.GITHUB_TOKEN }}
+        scope-name: '@bedy90'
+
+    - name: Build Tsup using config file
+      run: npm run build:tsup_pack
+
+    - name: Generate package.json for PROD
+      run: npm run build:package
+
+    - uses: JS-DevTools/npm-publish@v3
+      id : "publishTag"
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        registry: "https://npm.pkg.github.com"
+        tag: alpha
+        package: ./build
+
+    - if: ${{ steps.publishTag.outputs.type }}
+      run: echo "Version ${{ steps.publishTag.outputs.version }} has published !"

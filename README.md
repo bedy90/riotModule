@@ -17,7 +17,6 @@ A simple library to communicate with Riot's League of Legend API.
     - [Login to Github registry package](#login-to-github-registry-package)
 - [Requirement](#requirement)
   - [Environment Variables](#environment-variables)
-    - [.env Exemple](#env-exemple)
 - [How to use](#how-to-use)
   - [Exemple](#exemple)
 - [League of Legends API](#league-of-legends-api)
@@ -43,7 +42,7 @@ To get this key you need to make a request to Riot.
 This is a **Node.js** module available through the npm registry.
 
 Before installing, download and install **Node.js**. 
-Node.js 18.0 or higher is required.
+Node.js 22.0 or higher is required.
 
 If this is a brand new project, make sure to create a package.json first with the `npm init` command.
 
@@ -51,6 +50,18 @@ If this is a brand new project, make sure to create a package.json first with th
 Require PAT *(Personal access token)* for install the package
 ```bash
 npm login --scope=@mbelangerb --auth-type=legacy --registry=https://npm.pkg.github.com
+```
+
+Validate authentification
+```bash
+npm whoami --registry=https://npm.pkg.github.com
+```
+
+Validate configuration
+```bash
+npm config get @bedy90:registry          # confirme vers quel registre @bedy90 route
+npm config list                          # vue d'ensemble (sans les secrets)
+npm config list -l                       # vue complète, y compris les valeurs par défaut
 ```
 
 Installation is done using the **npm install** command:
@@ -62,24 +73,23 @@ npm install @mbelangerb/riotmodule
 
 ## Environment Variables
 
-To run this project, you will need to add the following environment variables to your **.env** file
+In production, to be able to communicate with the Riot API, you must set the
+following keys as environment variables: `Riot_LolToken` and `Riot_TftToken`.
 
-In production, to be able to communicate with the Riot API, you must add the following keys.
-`Riot_LolToken` and  `Riot_TftToken`
+If you are in development mode (`NODE_ENV="development"`) you can use a unique
+key valid for **24 hours**, provided to you by Riot, that allows access to all
+features (League of Legend & TFT): `Riot_APIDevKey`.
 
-If you are in development mode `NODE_ENV="development"` you can use a unique key valid for **24 hours** that is provided to you by Riot and allows access to all features (League of Legend & TFT) with the key : `Riot_APIDevKey`
+This library loads a `.env` file automatically (via
+[`dotenv`](https://www.npmjs.com/package/dotenv), a real runtime dependency of
+this package) as soon as you import it — no extra setup required. A
+[`.env.example`](.env.example) file is shipped with this package: copy it to a
+`.env` file at the root of your project and fill in your own values.
 
-If you want enabled the cache system you need to add key `CacheEnabled=true`
-
-### .env Exemple
-```bash
-# Production Mode
-Riot_LolToken='RGAPI-'
-Riot_TftToken='RGAPI-'
-
-# Developper Mode (24 hours tokens)
-Riot_APIDevKey='RGAPI-'
-```
+**📖 See [`docs/how-to-configure.md`](docs/how-to-configure.md)** for the full
+list of variables, defaults, how `.env` interacts with real environment
+variables (which one wins in case of a conflict), and setup examples for
+Docker, Kubernetes and CI.
 
 # How to use
 
