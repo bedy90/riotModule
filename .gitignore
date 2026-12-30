@@ -114,6 +114,9 @@ old/
 audit-result.json
 outdated.json
 
+# Tmp
+old/copy.bat
+
 # >>> shared-claude-links (géré par .shared-rules/scripts/Sync-ClaudeLinks.ps1) >>>
 # Liens vers les artefacts du submodule (.shared-rules) — non versionnés ici.
 .claude/commands/devops/
@@ -124,3 +127,4 @@ outdated.json
 # (Le journal d'écriture, lui, est versionné : .shared-rules/docs/LOGGING.md.)
 .claude/wit.config.json
 # <<< shared-claude-links <<<
+
