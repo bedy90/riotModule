@@ -10,8 +10,6 @@ import { EnvVars, DragonCulture, DragonFileType, ReturnData } from '../../src/in
 import { DragonChampion, DragonVersion, IDragonChampion } from '../../src/index.js';
 import { DragonService, FileService, DragonFileName, DragonPath, CacheService, CacheName } from '../../src/index.js';
 
-// https://medium.com/nodejsmadeeasy/elegant-ways-to-pass-env-variables-to-mocha-test-cases-4486cb238bb1
-// https://www.tabnine.com/code/javascript/functions/chai/Assertion/status
 describe('===> Test DragonService', () => {
 
   const test_Folder: string = './_result/static/test';

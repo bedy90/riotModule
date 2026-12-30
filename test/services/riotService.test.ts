@@ -1,4 +1,8 @@
 // During the test the env variable is set to test
+// Note: this assignment runs after this file's own imports are linked (ESM import
+// hoisting), so by the time it executes, EnvVars/DragonPath already captured
+// whatever process.env.dragonBaseFolder held earlier (from .env or another test
+// file) — it has no effect on which physical folder this file actually uses.
 process.env.dragonBaseFolder = './_result/static/dragon';
 process.env.CacheEnabled = 'false';
 
@@ -8,7 +12,6 @@ import { IAccountDTO } from '@bedy90/riotentity';
 
 import { DragonCulture, RiotService, Rotation, ValidationService } from '../../src/riotmodule.js';
 import { MockRiotRequest } from '../mock/MockRiotRequest.js';
-import { FileService, DragonPath } from '../../src/index.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 describe('===> Test RiotService', () => {
@@ -19,16 +22,11 @@ describe('===> Test RiotService', () => {
     const gameName: string = 'Bedy Tester';
     const tagLine: string = 'Test';
 
-    // Each call
-    beforeEach(() => {
-        // runs once before the first test in this block
-        FileService.removeFile(DragonPath.dragonFolder);
-    });
-
-    afterEach(() => {
-        // runs once before the first test in this block
-        FileService.removeFile(DragonPath.dragonFolder);
-    });
+    // No beforeEach/afterEach wipe of DragonPath.dragonFolder here: none of this
+    // file's tests require it to start empty, and DragonPath.dragonFolder is the
+    // same physical folder dragon.test.ts uses — Jest runs test files in parallel
+    // workers, so deleting it on every test caused an intermittent EBUSY/ENOENT
+    // race against dragon.test.ts's own reads/writes there.
 
     // Scenario
     it('1.0.1 => (MOCK Riot call) Get AccountInfo by PUUID', async () => {

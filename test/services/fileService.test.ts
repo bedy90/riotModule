@@ -9,7 +9,11 @@ import { FileService } from '../../src/service/FileService.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 describe('===> Test File Service', () => {
-  const test_Folder: string = './_result/static/test';
+  // Dedicated folder (not shared with dragon.test.ts, which also uses
+  // './_result/static/test'): this file wipes it on every test via
+  // beforeEach/afterEach, and Jest runs test files in parallel workers —
+  // sharing the path caused an intermittent ENOENT race between the two.
+  const test_Folder: string = './_result/static/test-fileService';
 
   const test_FileName: string = '/shortStory.txt';
   const test_FileContent: string = 'Ceci est le contenu de mon fichier.';

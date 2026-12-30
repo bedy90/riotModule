@@ -15,7 +15,11 @@ import { VersionData } from '../../src/model/DragonModel.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 describe('===> Test RequestService', () => {
-    const test_Folder: string = './_result/static/test';
+    // Dedicated folder (not shared with dragon.test.ts, which also uses
+    // './_result/static/test' and wipes it in beforeAll/afterAll): Jest runs
+    // test files in parallel workers, so sharing the path caused an
+    // intermittent ENOENT race between the two.
+    const test_Folder: string = './_result/static/test-requestService';
     const test_FileName: string = '/test.txt';
     const test_TextFilePath: string = join(test_Folder, test_FileName);
 
