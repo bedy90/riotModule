@@ -17,7 +17,6 @@ A simple library to communicate with Riot's League of Legend API.
     - [Login to Github registry package](#login-to-github-registry-package)
 - [Requirement](#requirement)
   - [Environment Variables](#environment-variables)
-    - [.env Exemple](#env-exemple)
 - [How to use](#how-to-use)
   - [Exemple](#exemple)
 - [League of Legends API](#league-of-legends-api)
@@ -74,24 +73,23 @@ npm install @mbelangerb/riotmodule
 
 ## Environment Variables
 
-To run this project, you will need to add the following environment variables to your **.env** file
+In production, to be able to communicate with the Riot API, you must set the
+following keys as environment variables: `Riot_LolToken` and `Riot_TftToken`.
 
-In production, to be able to communicate with the Riot API, you must add the following keys.
-`Riot_LolToken` and  `Riot_TftToken`
+If you are in development mode (`NODE_ENV="development"`) you can use a unique
+key valid for **24 hours**, provided to you by Riot, that allows access to all
+features (League of Legend & TFT): `Riot_APIDevKey`.
 
-If you are in development mode `NODE_ENV="development"` you can use a unique key valid for **24 hours** that is provided to you by Riot and allows access to all features (League of Legend & TFT) with the key : `Riot_APIDevKey`
+This library loads a `.env` file automatically (via
+[`dotenv`](https://www.npmjs.com/package/dotenv), a real runtime dependency of
+this package) as soon as you import it — no extra setup required. A
+[`.env.example`](.env.example) file is shipped with this package: copy it to a
+`.env` file at the root of your project and fill in your own values.
 
-If you want enabled the cache system you need to add key `CacheEnabled=true`
-
-### .env Exemple
-```bash
-# Production Mode
-Riot_LolToken='RGAPI-'
-Riot_TftToken='RGAPI-'
-
-# Developper Mode (24 hours tokens)
-Riot_APIDevKey='RGAPI-'
-```
+**📖 See [`docs/how-to-configure.md`](docs/how-to-configure.md)** for the full
+list of variables, defaults, how `.env` interacts with real environment
+variables (which one wins in case of a conflict), and setup examples for
+Docker, Kubernetes and CI.
 
 # How to use
 

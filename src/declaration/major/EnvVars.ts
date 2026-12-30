@@ -1,9 +1,14 @@
+// Auto-loads a .env file from the consumer's cwd (see .env.example). `dotenv`
+// is a real runtime dependency (not devDependency-only) specifically so this
+// works for every consumer, not just this repo's own dev/test harness. Safe to
+// call unconditionally: dotenv never overrides a variable already present in
+// process.env (default `override: false`), and silently no-ops when no .env
+// file exists (e.g. production, where the hosting platform injects real vars).
+import 'dotenv/config';
+
 import { RiotGameType } from '../enum.js';
 import { getBoolean } from '../functions.js';
 import { IEnvVars } from '../interface/IEnvVars.js';
-
-import * as dotenv from 'dotenv';
-dotenv.config();
 
 const EnvVars: IEnvVars = {
     nodeEnv: (process.env.NODE_ENV ?? 'development'),

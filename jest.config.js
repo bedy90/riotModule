@@ -11,6 +11,7 @@ export default {
     moduleNameMapper: {
         '^(\\.{1,2}/.*)\\.js$': '$1',
     },
+    setupFiles: ['<rootDir>/test/jest.setup.js'],
     verbose: false,
 
     // File matching
@@ -20,7 +21,7 @@ export default {
     collectCoverage: true,
     coveragePathIgnorePatterns: ['/node_modules/', '/scripts/', '/src/manual_test.ts', '/src/test-export.ts'],
     coverageDirectory: '<rootDir>/coverage',
-    coverageReporters: ['json', 'lcov', 'text', 'clover'],
+    coverageReporters: ['json', 'json-summary', 'lcov', 'text', 'clover'],
     collectCoverageFrom: [
         'src/**/*.{ts,tsx,js,jsx}',
     ],
