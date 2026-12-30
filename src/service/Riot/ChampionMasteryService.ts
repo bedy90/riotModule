@@ -70,7 +70,7 @@ export class ChampionMasteryService_V4 {
     * @returns {ChampionMasteries}
     */
   private async buildChampionMasteries(summonerMasteries: Array<IChampionMasteryDTO>, options?: ChampionOption | null): Promise<ChampionMasteries> {
-    const prepareMasteries = new Promise<ChampionMasteries>((resolve) => {
+    const prepareMasteries = new Promise<ChampionMasteries>((resolve, reject) => {
       const returnValue: ChampionMasteries = new ChampionMasteries();
 
       summonerMasteries.reduce((prevMasteries, currentMasteries) => {
@@ -110,7 +110,7 @@ export class ChampionMasteryService_V4 {
         });
       }, Promise.resolve()).then(() => {
         resolve(returnValue);
-      });
+      }).catch(reject);
     });
     return prepareMasteries;
   }

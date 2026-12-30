@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { AxiosError } from 'axios';
 import { ISummonerDTO } from '@bedy90/riotentity';
 
@@ -57,7 +58,6 @@ export class SummonerService_V4 extends ResponseService {
                 break;
         }
 
-        let returnValue!: ISummonerDTO;
         if (EnvVars.cache.enabled) {
             const cacheValue: ISummonerDTO | undefined = CacheService.getInstance().getCache<ISummonerDTO>(cacheName);
             if (cacheValue != undefined) {
@@ -66,19 +66,11 @@ export class SummonerService_V4 extends ResponseService {
             }
         }
 
-        await RequestService.callRiotAPI<ISummonerDTO>(routeUrl, riotGameType).then((result) => {
-            returnValue = result;
-        }).catch((err) => {
-            // console.error(RiotServiceLocalization.errInFunction('getByPuuid'));
-            // if (err instanceof AxiosError) {
-            //     console.error(err.message);
-            // } else if (err.response && err.response.data) {
-            //     console.error(err.response.data);
-            // } else {
-            //     console.error(err);
-            // }
-            // throw err;
+        let returnValue: ISummonerDTO;
+        try {
+            returnValue = await RequestService.callRiotAPI<ISummonerDTO>(routeUrl, riotGameType);
 
+        } catch (err: any) {
             let message: string = RiotServiceLocalization.errInFunction('getByPuuid', 'SummonerService');
             if (err instanceof AxiosError) {
                 message += '\n' + err.message;
@@ -90,13 +82,12 @@ export class SummonerService_V4 extends ResponseService {
             console.error(message);
 
             return this.createResponse(err, [message], 500);
-        });
+        }
 
         if (EnvVars.cache.enabled) {
             CacheService.getInstance().setCache<ISummonerDTO>(cacheName, returnValue, CacheTimer.SUMMONER);
         }
 
-        // return returnValue;
         return this.createResponse(returnValue, [], 200);
     }
 }
