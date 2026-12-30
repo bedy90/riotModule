@@ -67,3 +67,25 @@ jobs:
     - name: Run build tsup
       run: npm run build:tsup_pack
       continue-on-error: false
+
+  # -----------------------------------------
+  # Tests Jest (informatif, non bloquant)
+  # -----------------------------------------
+  jest-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22.x]
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+    - id: setup
+      name: Execute github composite
+      uses: ./.github/actions/setup-node-npm
+      with:
+        node-version: ${{ matrix.node-version }}
+        npm-token: ${{ secrets.GITHUB_TOKEN }}
+        scope-name: '@bedy90'
+    - name: Run Jest tests
+      run: npm run jest:test
+      continue-on-error: true

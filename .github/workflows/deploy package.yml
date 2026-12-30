@@ -9,56 +9,52 @@
 #       uses: lhotari/action-upterm@v1
 # --------------------------------------
 
-name: Riot module - NPM deploy
-description: Publish Riot module after package publish
+name: Riot module - Package deploy (GitHub Packages)
+description: Publish Riot module on GitHub Packages (npm.pkg.github.com) after a GitHub release is published
 
-on:   
+on:
   release:
     types: [published]
 
-  # push:
-  #     branches:
-  #       - prod
-
-    # Manual action
+  # Manual action
   workflow_dispatch:
 
 permissions:
    contents: read
-   packages: write  
-    
+   packages: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
-        node-version: [18.x]
+        node-version: [22.x]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-        
-    # Setup .npmrc file to publish to npm
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
+    - name: Checkout repository
+      uses: actions/checkout@v5
+
+    - id: setup
+      uses: ./.github/actions/setup-node-npm
       with:
         node-version: ${{ matrix.node-version }}
-        registry-url: https://npm.pkg.github.com/
-         # Defaults to the user or organization that owns the workflow file
-        scope: '@MBelangerB'
-        
-    - name: Install Typescript
-      run: npm install typescript@4.8.4 -g
-      
-    - name: Install dependencies
-      run: npm ci
+        npm-token: ${{ secrets.GITHUB_TOKEN }}
+        scope-name: '@bedy90'
 
-    - name: Build
-      run: npm run compile:npx
+    - name: Build Tsup using config file
+      run: npm run build:tsup_pack
 
-    - name: Publish on Github NPM package
-      run: npm publish
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    - name: Generate package.json for PROD
+      run: npm run build:package
+
+    - uses: JS-DevTools/npm-publish@v3
+      id: "publishPackage"
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        registry: "https://npm.pkg.github.com"
+        package: ./build
+
+    - if: ${{ steps.publishPackage.outputs.type }}
+      run: echo "Version ${{ steps.publishPackage.outputs.version }} has published !"
