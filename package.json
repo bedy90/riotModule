@@ -1,6 +1,6 @@
 {
   "name": "@mbelangerb/riotmodule",
-  "version": "2024.1.2",
+  "version": "2026.1.1",
   "description": "Bedy Riot module - Module for call Riot service and obtains information",
   "type": "module",
   "module": "build/index.js",
